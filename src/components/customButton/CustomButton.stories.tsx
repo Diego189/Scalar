@@ -37,6 +37,7 @@ export const NewCalculation: Story = {
         label: "New calculation",
         mode: "lg",
         icon: "plus",
+        overrideStyles: {height: 50, width: 200}
     },
 };
 
@@ -45,6 +46,7 @@ export const Calculate: Story = {
         label: "Calculate",
         mode: "lg",
         icon: "calculator",
+        overrideStyles: {height: 50, width: 200}
     },
 };
 
@@ -53,6 +55,7 @@ export const Copy: Story = {
         label: "Copy",
         mode: "md",
         icon: "content-copy",
+        overrideStyles: {height: 45, width: 125}
     },
 };
 
@@ -61,6 +64,7 @@ export const Save: Story = {
         label: "Save",
         mode: "md",
         icon: "bookmark-outline",
+        overrideStyles: {height: 45, width: 125}
     },
 };
 
@@ -70,6 +74,7 @@ export const smSave: Story = {
         mode: "sm",
         icon: "bookmark-outline",
         labelStyle: { fontSize: 12 },
+        overrideStyles: {height: 40, width: 100}
     },
 };
 
@@ -79,5 +84,6 @@ export const smPaste: Story = {
         mode: "sm",
         icon: "content-paste",
         labelStyle: { fontSize: 12 },
+        overrideStyles: {height: 40, width: 100}
     },
 };
