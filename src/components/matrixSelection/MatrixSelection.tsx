@@ -1,29 +1,49 @@
-import { MatrixOperation, operationLabels } from "@/types/matrix";
 import { StyleSheet , View } from "react-native";
 import {CustomButton} from "@/components/customButton/CustomButton";
+import {MatrixDimensionSelector} from "@/components/matrixDimensionSelector/MatrixDimensionSelector";
+import {MatrixData, MatrixValues} from "@/components/matrixValues/MatrixValues";
+import {useState} from "react";
 
 type MatrixSelectionProps = {
 
 }
 
 export const MatrixSelection = ({  }: MatrixSelectionProps) => {
+    const [matrix, setMatrix] = useState<MatrixData>([
+        ['1', '2'],
+        ['3', '4'],
+    ]);
+
     return (
         <View style={styles.container}>
             <View style={styles.matrixDimensionsContainer}>
-                <></>
+                <MatrixDimensionSelector label={"Rows"} value={2} onChange={() => {}}/>
+                <MatrixDimensionSelector label={"Columns"} value={2} onChange={() => {}}/>
             </View>
             <View style={styles.matrixContainer}>
                 <View style={[styles.bracket, styles.leftBracket]} />
 
                 <View style={styles.matrixContent}>
-                    {/* Your existing matrix inputs */}
+                    <MatrixValues value={matrix} onChange={setMatrix} />;
                 </View>
 
                 <View style={[styles.bracket, styles.rightBracket]} />
             </View>
             <View style={styles.buttonRow}>
-                <CustomButton label={"Paste"} icon={"content-paste"} mode={"sm"} overrideStyles={styles.button}/>
-                <CustomButton label={"Clear"} icon={"delete"} mode={"sm"} overrideStyles={styles.button}/>
+                <CustomButton
+                    label="Paste"
+                    icon="content-paste"
+                    mode="sm"
+                    overrideStyles={styles.button}
+                />
+                <View style={{ marginLeft: 16 }}>
+                    <CustomButton
+                        label="Clear"
+                        icon="delete"
+                        mode="sm"
+                        overrideStyles={styles.button}
+                    />
+                </View>
             </View>
         </View>
     )
@@ -32,7 +52,8 @@ export const MatrixSelection = ({  }: MatrixSelectionProps) => {
 
 const styles = StyleSheet.create({
     buttonRow: {
-      flexDirection: "row"
+        flexDirection: "row",
+        paddingVertical: 10,
     },
     matrixContainer: {
         flexDirection: 'row',
@@ -41,7 +62,7 @@ const styles = StyleSheet.create({
         gap: 8,
     },
     matrixContent: {
-        paddingVertical: 8,
+        paddingVertical: 10,
     },
     bracket: {
         width: 10,
@@ -57,13 +78,15 @@ const styles = StyleSheet.create({
     },
     container: {
         flexDirection: "column",
+        width: "100%",
+        justifyContent: "center",
+        alignItems: "center",
     },
     matrixDimensionsContainer: {
-
+        flexDirection: "row",
     },
     button: {
         width: 100,
         height: 45,
-        justifyContent: "center"
     }
 });

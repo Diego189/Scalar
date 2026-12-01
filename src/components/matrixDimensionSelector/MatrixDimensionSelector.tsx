@@ -26,6 +26,7 @@ export function MatrixDimensionSelector({
                     compact
                     icon="chevron-down"
                     contentStyle={{ flexDirection: 'row-reverse' }}
+                    textColor={"black"}
                     onPress={() => setVisible(true)}
                 >
                     {label}: {value}

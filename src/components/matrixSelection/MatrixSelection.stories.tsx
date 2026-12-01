@@ -3,23 +3,26 @@ import { View } from 'react-native';
 import { fn } from 'storybook/test';
 import { MatrixSelection } from './MatrixSelection';
 import {MatrixOperation} from "@/types/matrix";
+import { PaperProvider } from 'react-native-paper';
 
 const meta = {
     title: 'Components/Matrix Selection',
     component: MatrixSelection,
     decorators: [
         (Story) => (
-            <View
-                style={{
-                    flex: 1,
-                    padding: 24,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    backgroundColor: "white"
-                }}
-            >
-                <Story />
-            </View>
+            <PaperProvider>
+                <View
+                    style={{
+                        flex: 1,
+                        padding: 24,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        backgroundColor: "white",
+                    }}
+                >
+                    <Story />
+                </View>
+            </PaperProvider>
         ),
     ],
     // This component will have an automatically generated Autodocs entry: https://storybook.js.org/docs/writing-docs/autodocs
