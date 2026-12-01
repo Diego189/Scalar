@@ -15,13 +15,14 @@ type buttonProps = {
 
 export const CustomButton = ({ label, onPress, mode = 'md', icon, textColor = "white", overrideStyles, labelStyle }: buttonProps) => {
     const [pressed, setPressed] = useState(false);
-    const currentButtonStyle = [styles[mode], overrideStyles, { transform: [{ scale: pressed ? 0.97 : 1 }] }];
+    const currentButtonStyle = [styles[mode], { transform: [{ scale: pressed ? 0.97 : 1 }] }];
     const currentTextColor = mode !== "lg" ? theme.colors.primary : textColor
     return (
         <Button
             onPressIn={() => setPressed(true)}
             onPressOut={() => setPressed(false)}
             onPress={onPress}
+            contentStyle={overrideStyles}
             style={currentButtonStyle}
             icon={icon}
             textColor={currentTextColor}
@@ -34,24 +35,18 @@ export const CustomButton = ({ label, onPress, mode = 'md', icon, textColor = "w
 
 const styles = StyleSheet.create({
     sm: {
-        width: '30%',
-        height: '6%',
         backgroundColor: 'transparent',
         borderColor: 'lightgrey',
         borderWidth: 1,
         borderRadius: 10,
     },
     md: {
-        width: '40%',
-        height: '6%',
         backgroundColor: 'transparent',
         borderColor: 'lightgrey',
         borderWidth: 1,
         borderRadius: 10,
     },
     lg: {
-        width: '50%',
-        height: '6%',
         backgroundColor: theme.colors.primary,
         borderRadius: 10,
     }
