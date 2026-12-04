@@ -62,7 +62,7 @@ export function matrixMul(A: matrix, B: matrix): matrix {
 }
 
 
-export function matrixAdd(A: matrix, B: matrix): matrix {
+function matrixAdd(A: matrix, B: matrix): matrix {
     const C = new matrix();
     for (let i = 0; i<A.rows; i++) {
         for (let j = 0; j<A.cols; j++) {
@@ -77,7 +77,7 @@ export function matrixAdd(A: matrix, B: matrix): matrix {
     return C;
 }
 
-export function matrixSub(A: matrix, B: matrix): matrix {
+function matrixSub(A: matrix, B: matrix): matrix {
     const C = new matrix();
     for (let i = 0; i<A.rows; i++) {
         for (let j = 0; j<A.cols; j++) {
@@ -106,6 +106,34 @@ export function matrixCopy(A: matrix): matrix {
     return C;
 }
 
+function zeroMatrix(rows: number, cols: number): matrix {
+    const C = new matrix();
+
+    for (let i = 0; i < rows; i++) {
+        for (let j = 0; j < cols; j++) {
+            C.addEntry(0);
+        }
+        C.addRow();
+    }
+
+    C.finalize();
+    return C;
+}
+
+export function createMatrix(entries: number[][]): matrix {
+    const Matrix = new matrix();
+
+    for (const row of entries) {
+        for (const entry of row) {
+            Matrix.addEntry(entry);
+        }
+
+        Matrix.addRow();
+    }
+
+    Matrix.finalize();
+    return Matrix;
+}
 
 function inverseMatrix(A: matrix): matrix {
     // Placeholder: does not calculate the inverse yet.
@@ -124,30 +152,72 @@ function det(A: matrix): number {
 }
 
 
-export function ref(A: matrix): matrix {
+function rowReduce(A: matrix): (matrix | number)[] {
     const C = matrixCopy(A);
-    
+    let out_arr: (matrix | number)[] = [];
+    out_arr.push(C);
+
     let start_index = 0;
     while (start_index < C.rows) {
 
         let k = C.access(start_index, start_index);
         let row: number[] = [];
 
-        for (let i = 0; i<C.cols; i++) {    // Normalizing the starting row, and saving it to use for further calcs.
-            let new_entry = C.access(start_index, i) / k;
-            C.replace(new_entry, start_index, i);
+        for (let i = 0; i<C.cols; i++) {
+            let new_entry = C.access(start_index, i);
             row.push(new_entry);
         }
 
         for (let i = start_index+1; i < C.rows; i++) {
             let m = C.access(i, start_index);     // Find out the multiple
+            out_arr.push(m/k);
+
             for (let j = 0; j<C.cols; j++) {
-                let new_entry = C.access(i,j) - row[j]*m;
+                let new_entry = C.access(i,j) - row[j]*m/k;
                 C.replace(new_entry, i, j);
             }
         }
 
         start_index++;
     }
-    return C;
+    return out_arr;
+}
+
+
+function refWrapper(A: matrix): matrix {
+    let arr = rowReduce(A);
+    const B = arr[0] as matrix;
+    return B;
+}
+
+
+export function LUWrapper(A:matrix): matrix[] {
+    let arr = rowReduce(A);
+    const U = arr[0] as matrix;
+    const L = zeroMatrix(A.rows, A.cols);
+
+    let funny_index = 1;
+    let row = 0
+    let col = 0
+
+    for (let i = 0; i<A.rows; i++) {
+        L.replace(1,i,i);
+    }
+
+    while (funny_index < arr.length) {
+
+        for (let i = row+1; i <A.rows;i++) {
+            L.replace(arr[funny_index] as number, i, col);
+            funny_index++;
+        }
+
+        row++;
+        col++;
+    }
+
+    const out_arr = [];
+    out_arr.push(L);
+    out_arr.push(U);
+
+    return out_arr;
 }
