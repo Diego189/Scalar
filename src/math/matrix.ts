@@ -26,6 +26,25 @@ export class matrix {
         return this.entries[row][col];
     }
 
+    row(row: number): number[] {
+        let arr: number[] = [];
+        for (let i = 0; i<this.cols; i++) {
+            let num = this.access(row, i);
+            arr.push(num);
+        }
+
+        return arr;
+    }
+    
+    col(col: number): number[] {
+        let arr: number[] = [];
+        for (let i = 0; i<this.rows; i++) {
+            let num = this.access(i, col);
+            arr.push(num);
+        }
+        return arr;
+    }
+
     finalize(): void {
         this.cols = this.entries[0].length;
 
@@ -135,20 +154,21 @@ export function createMatrix(entries: number[][]): matrix {
     return Matrix;
 }
 
-function inverseMatrix(A: matrix): matrix {
-    // Placeholder: does not calculate the inverse yet.
-    return A;
-}
-
-
 function charPoly(A: matrix): string {
     // Placeholder: does not calculate the characteristic polynomial yet.
     return "hi";
 }
 
 
-function det(A: matrix): number {
-    return 0
+export function det(A: matrix): number {
+    const[L,U] = LUWrapper(A);
+    let det = 1;
+    for (let i = 0; i<A.rows; i++) {
+        det *= L.access(i,i);
+        det *= U.access(i,i);
+    }
+    
+    return det;
 }
 
 
@@ -161,13 +181,14 @@ function rowReduce(A: matrix): (matrix | number)[] {
     while (start_index < C.rows) {
 
         let k = C.access(start_index, start_index);
-        let row: number[] = [];
+        let row = C.row(start_index);
 
+        /* This should not be needed anymore
         for (let i = 0; i<C.cols; i++) {
             let new_entry = C.access(start_index, i);
             row.push(new_entry);
         }
-
+        */
         for (let i = start_index+1; i < C.rows; i++) {
             let m = C.access(i, start_index);     // Find out the multiple
             out_arr.push(m/k);
@@ -188,6 +209,13 @@ function refWrapper(A: matrix): matrix {
     let arr = rowReduce(A);
     const B = arr[0] as matrix;
     return B;
+}
+
+
+function rref(A: matrix): matrix {
+    // Not implemented yet, maybe we should if needed.
+
+    return A;
 }
 
 
@@ -220,4 +248,81 @@ export function LUWrapper(A:matrix): matrix[] {
     out_arr.push(U);
 
     return out_arr;
+}
+
+
+export function inverseMatrix(A: matrix): matrix {
+    const [L, U] = LUWrapper(A);
+
+    const n = A.rows;
+    const inverse = zeroMatrix(n, n);
+    const I = zeroMatrix(n,n);
+    for (let i = 0; i<n; i++) {
+        I.replace(1,i,i);
+    }
+
+    for (let col = 0; col < n; col++) {
+        // Get the identity column
+        const b = I.col(col);
+
+        // Solve Lz = b
+        const y = forwardPass(L, b);
+
+        // Solve Ux = z
+        const x = backwardPass(U, y);
+
+        // Store x as a column of the inverse
+        for (let row = 0; row < n; row++) {
+            inverse.replace(x[row], row, col);
+        }
+    }
+
+    return inverse;
+}
+
+
+function forwardPass(L: matrix, b: number[]): number[] {
+
+    const n = L.rows;
+    const z: number[] = [];
+
+    //LZ = I
+
+    for (let i = 0; i < n; i++) {
+        let sum = 0;
+
+        for (let j = 0; j < i; j++) {
+            sum += L.access(i, j) * z[j];
+        }
+
+        z[i] = (b[i] - sum) / L.access(i, i);
+    }
+
+    return z;
+
+}
+
+function backwardPass(U: matrix, z:number[]): number[] {
+    const n = U.rows;
+    const x: number[] = new Array(n);
+
+    // UX = Z
+
+    for (let i = n - 1; i >= 0; i--) {
+        let sum = 0;
+
+        for (let j = i + 1; j < n; j++) {
+            sum += U.access(i, j) * x[j];
+        }
+
+        x[i] = (z[i] - sum) / U.access(i, i);
+    }
+
+    return x;
+}
+
+function printMatrix(A: matrix) {
+    for (let i = 0; i<A.rows; i++) {
+        console.log(A.entries[i]);
+    }
 }
