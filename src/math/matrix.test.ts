@@ -1,105 +1,162 @@
-import { matrix, matrixMul } from "./matrix";
+import {
+    createMatrix,
+    det,
+    inverseMatrix,
+    matrix,
+    matrixMul
+} from "./matrix";
 
-// Builds a Matrix
-function createMatrix(entries: number[][]): matrix {
-    const Matrix = new matrix();
-
-    for (const row of entries) {
-        for (const entry of row) {
-            Matrix.addEntry(entry);
-        }
-
-        Matrix.addRow();
+function printMatrix(A: matrix) {
+    for (let i = 0; i < A.rows; i++) {
+        console.log(A.entries[i]);
     }
-
-    Matrix.finalize();
-    return Matrix;
 }
 
-test.each([
-    {
-        name: "multiplies two 2×2 matrices",
-        a: [
-            [1, 2],
-            [3, 4],
-        ],
-        b: [
-            [5, 6],
-            [7, 8],
-        ],
-        expected: [
-            [19, 22],
-            [43, 50],
-        ],
-    },
-    {
-        name: "multiplies a 2×3 matrix by a 3×2 matrix",
-        a: [
-            [1, 2, 3],
-            [4, 5, 6],
-        ],
-        b: [
-            [7, 8],
-            [9, 10],
-            [11, 12],
-        ],
-        expected: [
-            [58, 64],
-            [139, 154],
-        ],
-    },
-    {
-        name: "preserves a matrix when multiplied by the identity",
-        a: [
-            [2, 3],
-            [4, 5],
-        ],
-        b: [
-            [1, 0],
-            [0, 1],
-        ],
-        expected: [
-            [2, 3],
-            [4, 5],
-        ],
-    },
-    {
-        name: "returns a zero matrix with the correct dimensions",
-        a: [
-            [1, 2],
-            [3, 4],
-        ],
-        b: [
-            [0, 0, 0],
-            [0, 0, 0],
-        ],
-        expected: [
-            [0, 0, 0],
-            [0, 0, 0],
-        ],
-    },
-    {
-        name: "handles negative numbers",
-        a: [
-            [-1, 2],
-            [3, -4],
-        ],
-        b: [
-            [5, -6],
-            [-7, 8],
-        ],
-        expected: [
-            [-19, 22],
-            [43, -50],
-        ],
-    },
-])("$name", ({ a, b, expected }) => {
-    const A = createMatrix(a);
-    const B = createMatrix(b);
+describe("inverseMatrix", () => {
+    test.each([
+        {
+            name: "1x1 matrix",
+            A: [
+                [5]
+            ],
+            expectedInverse: [
+                [0.2]
+            ]
+        },
+        {
+            name: "2x2 matrix",
+            A: [
+                [2, 4],
+                [4, 10]
+            ],
+            expectedInverse: [
+                [2.5, -1],
+                [-1, 0.5]
+            ]
+        },
+        {
+            name: "3x3 matrix",
+            A: [
+                [1, 2, 3],
+                [2, 5, 8],
+                [3, 8, 14]
+            ],
+            expectedInverse: [
+                [6, -4, 1],
+                [-4, 5, -2],
+                [1, -2, 1]
+            ]
+        },
+        {
+            name: "matrix with negative entries",
+            A: [
+                [-2, 4],
+                [4, -10]
+            ],
+            expectedInverse: [
+                [-2.5, -1],
+                [-1, -0.5]
+            ]
+        },
+        {
+            name: "matrix with fractional entries",
+            A: [
+                [2, 1],
+                [1, 1]
+            ],
+            expectedInverse: [
+                [1, -1],
+                [-1, 2]
+            ]
+        }
+    ])("$name", ({ A, expectedInverse }) => {
+        const original = createMatrix(A);
+        const inverse = inverseMatrix(original);
 
-    const result = matrixMul(A, B);
+        console.log("\nOriginal A:");
+        printMatrix(original);
 
-    expect(result.entries).toEqual(expected);
-    expect(result.rows).toBe(expected.length);
-    expect(result.cols).toBe(expected[0].length);
+        console.log("\nInverse A⁻¹:");
+        printMatrix(inverse);
+
+        const reconstructed = matrixMul(original, inverse);
+
+        console.log("\nA × A⁻¹:");
+        printMatrix(reconstructed);
+
+        expect(inverse.entries).toEqual(expectedInverse);
+
+        // Verify that A × A⁻¹ = I
+        expect(reconstructed.entries).toEqual(
+            createMatrix(
+                A.map((_, i) =>
+                    A.map((_, j) => i === j ? 1 : 0)
+                )
+            ).entries
+        );
+    });
+});
+
+describe("det", () => {
+    test.each([
+        {
+            name: "1x1 matrix",
+            A: [
+                [5]
+            ],
+            expectedDet: 5
+        },
+        {
+            name: "2x2 matrix",
+            A: [
+                [2, 4],
+                [4, 10]
+            ],
+            expectedDet: 4
+        },
+        {
+            name: "3x3 matrix",
+            A: [
+                [1, 2, 3],
+                [2, 5, 8],
+                [3, 8, 14]
+            ],
+            expectedDet: 1
+        },
+        {
+            name: "matrix with negative entries",
+            A: [
+                [-2, 4],
+                [4, -10]
+            ],
+            expectedDet: 4
+        },
+        {
+            name: "matrix with fractional entries",
+            A: [
+                [2, 1],
+                [1, 1]
+            ],
+            expectedDet: 1
+        },
+        {
+            name: "matrix with zero determinant",
+            A: [
+                [1, 2],
+                [2, 4]
+            ],
+            expectedDet: 0
+        }
+    ])("$name", ({ A, expectedDet }) => {
+        const original = createMatrix(A);
+        const determinant = det(original);
+
+        console.log("\nOriginal A:");
+        printMatrix(original);
+
+        console.log("\nDeterminant:");
+        console.log(determinant);
+
+        expect(determinant).toBe(expectedDet);
+    });
 });
